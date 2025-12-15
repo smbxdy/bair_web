@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DWIN Control Panel - Протокол управления</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Шапка приложения -->
+        <header class="header">
+            <div class="header-main">
+                <div class="header-title">
+                    <i class="fas fa-sliders-h header-icon"></i>
+                    <h1>DWIN Control Panel</h1>
+                    <span class="header-subtitle">Протокол управления тестовой панелью</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-icon" id="themeToggle" title="Сменить тему">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="btn btn-icon" id="fullscreenToggle" title="Полный экран">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-info">
+                <div class="info-item">
+                    <span class="info-label">Продукт:</span>
+                    <span class="info-value">3621_6_5126</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Версия протокола:</span>
+                    <span class="info-value">1.0</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Дата генерации:</span>
+                    <span class="info-value">2025-12-15 14:18:54</span>
+                </div>
+            </div>
+            
+            <div class="connection-status" id="connectionStatus">
+                <div class="status-indicator disconnected">
+                    <div class="status-dot"></div>
+                    <span class="status-text">Отключено</span>
+                </div>
+                <div class="last-update" id="lastUpdate">
+                    <i class="far fa-clock"></i> --:--:--
+                </div>
+            </div>
+        </header>
+
+        <!-- Основной контент -->
+        <main class="main-content">
+            <!-- Панель конфигурации -->
+            <section class="panel config-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-cog"></i> Конфигурация подключения</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="saveConfig()">
+                            <i class="fas fa-save"></i> Сохранить
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="loadConfig()">
+                            <i class="fas fa-folder-open"></i> Загрузить
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="config-form">
+                    <div class="form-group">
+                        <label for="token">Токен авторизации</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-key"></i>
+                            <input type="text" id="token" placeholder="Введите токен DWIN Cloud">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="deviceId">ID устройства</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-microchip"></i>
+                            <input type="text" id="deviceId" placeholder="3621_6_5126_xxxxxx" value="3621_6_5126">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="topic">Топик устройства</label>
+                        <div class="input-with-icon">
+                            <i class="fas fa-broadcast-tower"></i>
+                            <input type="text" id="topic" placeholder="device/3621_6_5126">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="productId">ID продукта</label>
+                            <input type="number" id="productId" value="5126">
+                        </div>
+                        <div class="form-group">
+                            <label for="refreshInterval">Обновление (сек)</label>
+                            <select id="refreshInterval">
+                                <option value="0">Выкл</option>
+                                <option value="5000">5</option>
+                                <option value="10000" selected>10</option>
+                                <option value="30000">30</option>
+                                <option value="60000">60</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="config-buttons">
+                        <button class="btn btn-primary btn-block" onclick="connectToDevice()" id="connectBtn">
+                            <i class="fas fa-plug"></i> Подключиться к устройству
+                        </button>
+                        
+                        <div class="auto-refresh-toggle">
+                            <label class="toggle">
+                                <input type="checkbox" id="autoRefreshToggle" checked>
+                                <span class="toggle-slider"></span>
+                                <span class="toggle-label">Автообновление</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Панель параметров устройства -->
+            <section class="panel parameters-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-tachometer-alt"></i> Параметры устройства</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-success" onclick="readAllParameters()">
+                            <i class="fas fa-sync-alt"></i> Обновить все
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="protocol-info">
+                    <div class="protocol-addresses">
+                        <div class="address-item">
+                            <span class="address-label">Адрес производителя:</span>
+                            <code>0x0411: 0x00000E25</code>
+                        </div>
+                        <div class="address-item">
+                            <span class="address-label">Адрес классификации:</span>
+                            <code>0x0413: 0x0006</code>
+                        </div>
+                        <div class="address-item">
+                            <span class="address-label">Адрес модели:</span>
+                            <code>0x0414: 0x00001406</code>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="parameters-grid" id="parametersContainer">
+                    <!-- Параметры будут добавлены через JavaScript -->
+                </div>
+            </section>
+
+            <!-- Панель управления -->
+            <section class="panel control-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-gamepad"></i> Управление</h2>
+                </div>
+                
+                <div class="control-grid">
+                    <!-- Управление питанием -->
+                    <div class="control-card power-control">
+                        <div class="control-header">
+                            <i class="fas fa-power-off"></i>
+                            <h3>Управление питанием</h3>
+                        </div>
+                        <div class="control-body">
+                            <div class="switch-container">
+                                <label class="power-switch">
+                                    <input type="checkbox" id="powerSwitch" onchange="togglePower()">
+                                    <span class="power-slider">
+                                        <span class="power-on">ON</span>
+                                        <span class="power-off">OFF</span>
+                                    </span>
+                                </label>
+                                <div class="switch-status" id="powerStatus">Выключено</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Управление температурой -->
+                    <div class="control-card temperature-control">
+                        <div class="control-header">
+                            <i class="fas fa-thermometer-half"></i>
+                            <h3>Уставка температуры</h3>
+                        </div>
+                        <div class="control-body">
+                            <div class="temperature-display">
+                                <div class="current-setpoint" id="currentSetpoint">-- °C</div>
+                                <div class="temp-input-group">
+                                    <input type="number" id="setpointInput" class="temp-input" 
+                                           min="0" max="100" step="0.1" value="20.0">
+                                    <span class="temp-unit">°C</span>
+                                </div>
+                            </div>
+                            
+                            <div class="temp-controls">
+                                <button class="btn btn-outline temp-btn" onclick="changeSetpoint(-0.5)">
+                                    <i class="fas fa-minus"></i> 0.5
+                                </button>
+                                <button class="btn btn-outline temp-btn" onclick="changeSetpoint(0.5)">
+                                    <i class="fas fa-plus"></i> 0.5
+                                </button>
+                                <button class="btn btn-primary" onclick="updateSetpoint()">
+                                    <i class="fas fa-check"></i> Установить
+                                </button>
+                            </div>
+                            
+                            <div class="quick-setpoints">
+                                <button class="quick-btn" onclick="setQuickSetpoint(18)">18°C</button>
+                                <button class="quick-btn" onclick="setQuickSetpoint(22)">22°C</button>
+                                <button class="quick-btn" onclick="setQuickSetpoint(25)">25°C</button>
+                                <button class="quick-btn" onclick="setQuickSetpoint(30)">30°C</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Аварийное управление -->
+                    <div class="control-card emergency-control">
+                        <div class="control-header">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Аварийное управление</h3>
+                        </div>
+                        <div class="control-body">
+                            <div class="emergency-status">
+                                <div class="status-item alarm-status">
+                                    <span class="status-label">Авария:</span>
+                                    <span class="status-value" id="alarmStatusValue">Норма</span>
+                                </div>
+                                <div class="status-item warning-status">
+                                    <span class="status-label">Предупреждение:</span>
+                                    <span class="status-value" id="warningStatusValue">Нет</span>
+                                </div>
+                            </div>
+                            
+                            <div class="emergency-buttons">
+                                <button class="btn btn-warning" onclick="resetAlarm()">
+                                    <i class="fas fa-redo"></i> Сбросить аварию
+                                </button>
+                                <button class="btn btn-danger" onclick="emergencyStop()">
+                                    <i class="fas fa-stop-circle"></i> Аварийный стоп
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Панель логов и отладки -->
+            <section class="panel logs-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-terminal"></i> Лог событий</h2>
+                    <div class="panel-actions">
+                        <button class="btn btn-sm btn-outline" onclick="clearLog()">
+                            <i class="fas fa-trash"></i> Очистить
+                        </button>
+                        <button class="btn btn-sm btn-outline" onclick="exportLogs()">
+                            <i class="fas fa-download"></i> Экспорт
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="log-filters">
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-filter="all">Все</button>
+                        <button class="filter-btn" data-filter="success">Успех</button>
+                        <button class="filter-btn" data-filter="error">Ошибки</button>
+                        <button class="filter-btn" data-filter="warning">Предупреждения</button>
+                        <button class="filter-btn" data-filter="info">Информация</button>
+                    </div>
+                    <div class="log-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="logSearch" placeholder="Поиск в логах...">
+                    </div>
+                </div>
+                <!-- Панель диагностики -->
+<section class="panel diagnostics-panel">
+    <div class="panel-header">
+        <h2><i class="fas fa-stethoscope"></i> Диагностика</h2>
+        <div class="panel-actions">
+            <button class="btn btn-sm btn-outline" onclick="runDiagnostics()">
+                <i class="fas fa-play"></i> Запустить тест
+            </button>
+        </div>
+    </div>
+    
+    <div class="diagnostics-grid">
+        <div class="diagnostic-item">
+            <div class="diagnostic-label">Статус CORS</div>
+            <div class="diagnostic-value" id="corsStatus">
+                <span class="status-indicator unknown">Не проверен</span>
+            </div>
+        </div>
+        
+        <div class="diagnostic-item">
+            <div class="diagnostic-label">Доступность API</div>
+            <div class="diagnostic-value" id="apiStatus">
+                <span class="status-indicator unknown">Не проверен</span>
+            </div>
+        </div>
+        
+        <div class="diagnostic-item">
+            <div class="diagnostic-label">Токен</div>
+            <div class="diagnostic-value" id="tokenStatus">
+                <span class="status-indicator unknown">Не проверен</span>
+            </div>
+        </div>
+        
+        <div class="diagnostic-item">
+            <div class="diagnostic-label">Устройство</div>
+            <div class="diagnostic-value" id="deviceStatus">
+                <span class="status-indicator unknown">Не проверен</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="diagnostics-actions">
+        <button class="btn btn-outline" onclick="testReadCommand()">
+        <i class="fas fa-vial"></i> Тест команды чтения
+    </button>
+    <button class="btn btn-outline" onclick="readParametersSeparately()">
+        <i class="fas fa-list"></i> Читать по отдельности
+    </button>
+        
+    <button class="btn btn-outline" onclick="testPermissions()">
+        <i class="fas fa-user-shield"></i> Тест прав
+    </button>
+    <button class="btn btn-outline" onclick="testAllFormats()">
+        <i class="fas fa-list"></i> Тест форматов
+    </button>
+        <button class="btn btn-outline" onclick="testToken()">
+            <i class="fas fa-key"></i> Проверить токен
+        </button>
+        <button class="btn btn-outline" onclick="viewRawData()">
+            <i class="fas fa-code"></i> Посмотреть сырые данные
+        </button>
+         <button class="btn btn-outline" onclick="testReadCommand()">
+        <i class="fas fa-vial"></i> Тест чтения
+    </button>
+    <button class="btn btn-outline" onclick="testWriteCommand()">
+        <i class="fas fa-pen"></i> Тест записи
+    </button>
+    <button class="btn btn-outline" onclick="forceHttpMode()">
+        <i class="fas fa-cloud"></i> Принудительно HTTP
+    </button>
+<div class="diagnostic-item">
+    <div class="diagnostic-label">Redis Callback</div>
+    <div class="diagnostic-value" id="redisDiagnosticStatus">
+        <span class="status-indicator unknown">Не проверен</span>
+    </div>
+    </div>
+    
+    <div class="raw-data-view" id="rawDataView" style="display: none;">
+        <pre id="rawDataContent"></pre>
+    </div>
+</section>
+                <div class="log-container" id="logContainer">
+                    <!-- Логи будут добавляться здесь -->
+                    <div class="log-placeholder">
+                        <i class="fas fa-terminal"></i>
+                        <p>Лог событий появится здесь после подключения к устройству</p>
+                    </div>
+                </div>
+                
+                <div class="log-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">Всего записей:</span>
+                        <span class="stat-value" id="totalLogs">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Ошибок:</span>
+                        <span class="stat-value error" id="errorLogs">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Последняя запись:</span>
+                        <span class="stat-value" id="lastLogTime">--:--:--</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Панель информации о протоколе -->
+            <section class="panel protocol-panel">
+                <div class="panel-header">
+                    <h2><i class="fas fa-file-alt"></i> Информация о протоколе</h2>
+                </div>
+                
+                <div class="protocol-tabs">
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="device-protocol">Протокол устройства</button>
+                        <button class="tab-btn" data-tab="app-protocol">Протокол приложения</button>
+                    </div>
+                    
+                    <div class="tab-content active" id="device-protocol">
+                        <div class="table-container">
+                            <table class="protocol-table">
+                                <thead>
+                                    <tr>
+                                        <th>Параметр</th>
+                                        <th>JSON ключ</th>
+                                        <th>Адрес (HEX)</th>
+                                        <th>Длина (WORD)</th>
+                                        <th>Тип данных</th>
+                                        <th>R/W</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>on/off</td>
+                                        <td><code>switch</code></td>
+                                        <td><code>0x1000</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge rw-badge">R/W</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>alarm</td>
+                                        <td><code>alarm</code></td>
+                                        <td><code>0x1011</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>warning</td>
+                                        <td><code>warning</code></td>
+                                        <td><code>0x1013</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>temperatureValue</td>
+                                        <td><code>temperaturevalue</code></td>
+                                        <td><code>0x5002</code></td>
+                                        <td>1</td>
+                                        <td>Unsigned integer</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ustavka</td>
+                                        <td><code>setpointValue</code></td>
+                                        <td><code>0x5033</code></td>
+                                        <td>2</td>
+                                        <td>Unsigned integer</td>
+                                        <td><span class="badge rw-badge">R/W</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div class="tab-content" id="app-protocol">
+                        <div class="table-container">
+                            <table class="protocol-table">
+                                <thead>
+                                    <tr>
+                                        <th>Параметр</th>
+                                        <th>JSON ключ</th>
+                                        <th>Длина (WORD)</th>
+                                        <th>Тип данных</th>
+                                        <th>R/W</th>
+                                        <th>Примечания</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>on/off</td>
+                                        <td><code>switch</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge rw-badge">R/W</span></td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>alarm</td>
+                                        <td><code>alarm</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>warning</td>
+                                        <td><code>warning</code></td>
+                                        <td>1</td>
+                                        <td>Double byte</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>temperatureValue</td>
+                                        <td><code>temperaturevalue</code></td>
+                                        <td>1</td>
+                                        <td>Unsigned integer</td>
+                                        <td><span class="badge ro-badge">RO</span></td>
+                                        <td>-</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Ustavka</td>
+                                        <td><code>setpointValue</code></td>
+                                        <td>2</td>
+                                        <td>Unsigned integer</td>
+                                        <td><span class="badge rw-badge">R/W</span></td>
+                                        <td>-</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="protocol-notes">
+                    <h4><i class="fas fa-info-circle"></i> Примечания к протоколу:</h4>
+                    <ul>
+                        <li>Double byte - двойное слово (16 бит)</li>
+                        <li>Unsigned integer - беззнаковое целое число</li>
+                        <li>R/W - чтение и запись, RO - только чтение</li>
+                        <li>Температура и уставка масштабированы (значение ×10)</li>
+                        <li>Длина 2 WORD для уставки означает 32 бита</li>
+                    </ul>
+                </div>
+            </section>
+        </main>
+
+        <!-- Подвал -->
+        <footer class="footer">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <div class="footer-brand">
+                        <i class="fas fa-industry"></i>
+                        <span>DWIN Control Panel v1.0</span>
+                    </div>
+                    <div class="footer-links">
+                        <a href="http://merchant.dwinhmi.com.cn/" target="_blank" class="footer-link">
+                            <i class="fas fa-cloud"></i> DWIN Cloud
+                        </a>
+                        <a href="http://forum.dwin.com.cn/" target="_blank" class="footer-link">
+                            <i class="fas fa-comments"></i> Форум DWIN
+                        </a>
+                        <a href="http://www.dwin.com.cn/" target="_blank" class="footer-link">
+                            <i class="fas fa-globe"></i> Официальный сайт
+                        </a>
+                    </div>
+                </div>
+                <div class="footer-copyright">
+                    <p>© 2025 DWIN Control Panel. Протокол устройства: 3621_6_5126</p>
+                    <p>Сгенерировано: 2025-12-15 14:18:54</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Модальное окно для отображения JSON команд -->
+    <div class="modal" id="jsonModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-code"></i> JSON Команда</h3>
+                <button class="btn btn-icon modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <pre id="jsonCommandView"></pre>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="copyToClipboard()">
+                    <i class="fas fa-copy"></i> Копировать
+                </button>
+                <button class="btn btn-primary" onclick="sendJsonCommand()">
+                    <i class="fas fa-paper-plane"></i> Отправить
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Скрипты -->
+    <script src="script.js"></script>
+</body>
+</html>
